@@ -15,6 +15,9 @@ class User(Model):
 
     child = fields.ForeignKeyField("models.User", related_name="parents", null=True)
 
+    class Meta:
+        table = "users"
+
     @classmethod
     async def get_user(cls, telegram_id: int) -> 'User':
         return await cls.get(telegram_id=telegram_id)
