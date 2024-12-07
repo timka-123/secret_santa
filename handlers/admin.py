@@ -50,3 +50,16 @@ async def add_user(message: Message):
         surname=message.text.split()[4],
     )
     await message.reply("✅")
+
+
+@router.message(Command("send"), lambda m: m.from_user.id == config.admin_id)
+async def send_to_everyone(message: Message):
+    msg = await message.answer("⏳")
+    users = await User.filter(is_registered=True).all()
+    for user in users:
+        await message.bot.send_message(
+            chat_id=user.telegram_id,
+            text=message.text.replace("/send ", "")
+        )
+    await msg.edit_text("✅")
+    

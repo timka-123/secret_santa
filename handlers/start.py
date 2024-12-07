@@ -32,7 +32,9 @@ async def start_command(message: Message, user: User, state: FSMContext):
     await message.answer(
         text=f"""<b>🎅 Добро пожаловать!</b>
         
-✉️ Если коротко, то твой получатель: {'@' + child.username + f' (<code>{child.name} {child.surname}</code>)' if child else '<code>не определен, дождитесь жеребьевки.</code>'}"""
+✉️ Если коротко, то твой получатель: {'@' + child.username + f' (<code>{child.name} {child.surname}</code>)' if child else '<code>не определен, дождитесь жеребьевки.</code>'}
+
+💠 Пожелания получателя: <code>{child.want_to_receive}</code>"""
     )
 
 
