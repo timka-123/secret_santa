@@ -13,6 +13,8 @@ router = Router()
 
 @router.callback_query(F.data == "confirm")
 async def confirm_part(call: CallbackQuery, state: FSMContext, user: User):
+    user.is_registered = True
+    await user.save()
     await state.set_state(AllStates.enter_wanted)
     await call.message.edit_text(
         text="<b>🤔 Регистрация успешна!</b> Однако, тебе нужно указать пожелания к подарку. Пожалуйста, введи их ниже"
