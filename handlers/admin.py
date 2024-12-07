@@ -32,6 +32,7 @@ async def redeem(message: Message):
             text=f"""<b>🎉 Нашел для тебя цель!</b>
             
 🙂 Цель: <code>{pair.name} {pair.surname}</code> (@{pair.username})
+✉️ Пожелания: <code>{pair.want.to_receive}</code>
 💠 Номер шкафчика: <b>{pair.number}</b>"""
         )
         await m.pin(disable_notification=True)
