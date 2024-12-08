@@ -8,6 +8,7 @@ dependencies = [
     "aerich>=0.8.0",
     "aiogram>=3.15.0",
     "python-dotenv>=1.0.1",
+    "sentry-sdk>=2.19.2",
     "tortoise-orm[asyncpg]>=0.22.1",
 ]
 

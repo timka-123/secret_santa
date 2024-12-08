@@ -1,6 +1,7 @@
 from asyncio import get_event_loop
 from logging import basicConfig, INFO
 
+import sentry_sdk
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.fsm.storage.memory import MemoryStorage
@@ -24,6 +25,11 @@ bot = Bot(
 )
 dp = Dispatcher(
     storage=MemoryStorage(),
+)
+sentry_sdk.init(
+    dsn="https://81975858ef9e09a023d7c928ebb1f5e5@o4505509226676224.ingest.us.sentry.io/4508431148777472",
+    traces_sample_rate=1.0,
+    profiles_sample_rate=1.0,
 )
 
 
