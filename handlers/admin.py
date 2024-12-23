@@ -83,7 +83,7 @@ async def send_results(message: Message):
         child = await User.get(id=user.child_id)
         builder = InlineKeyboardBuilder()
         builder.add(
-            InlineKeyboardButton(text="Посмотреть", url="results")
+            InlineKeyboardButton(text="Посмотреть", callback_data="results")
         )
         await message.bot.send_message(
             chat_id=user.telegram_id,
