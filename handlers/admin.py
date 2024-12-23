@@ -66,7 +66,7 @@ async def send_to_everyone(message: Message):
 
 @router.message(Command("export"), lambda m: m.from_user.id == config.admin_id)
 async def export_users(message: Message):
-    users = await User.all()
+    users = await User.filter(is_registered=True).all()
     text = "<b>Список пользователей</b>\n"
     for user in users:
         child = await User.get(id=user.child_id)
