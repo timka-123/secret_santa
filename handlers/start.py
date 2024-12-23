@@ -23,7 +23,7 @@ async def confirm_part(call: CallbackQuery, state: FSMContext, user: User):
 
 @router.callback_query(F.data == "results")
 async def show_result(call: CallbackQuery, user: User):
-    child = await User.get(child_id=user.child_id)
+    child = await User.get(child_id=user.id)
     await call.message.answer(f"Твой тайный санта - @{child.username} ({child.name} {child.surname})")
 
 
