@@ -21,6 +21,12 @@ async def confirm_part(call: CallbackQuery, state: FSMContext, user: User):
     )
 
 
+@router.callback_query(F.data == "result")
+async def show_result(call: CallbackQuery, user: User):
+    child = await User.get(child_id=user.child_id)
+    await call.message.answer(f"Твой тайный санта - @{child.username} ({child.name} {child.surname})")
+
+
 @router.message(Command("start"))
 async def start_command(message: Message, user: User, state: FSMContext):
     if not user.want_to_receive:
