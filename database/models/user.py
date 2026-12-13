@@ -1,37 +1,49 @@
-from tortoise import fields, Model
+from tortoise import Model, fields
+
+NO_DORMITORY_VALUE = "Не живёт в общежитии"
 
 
 class User(Model):
     id = fields.UUIDField(pk=True)
-    telegram_id = fields.BigIntField()
-    username = fields.CharField(max_length=32)
+    telegram_id = fields.BigIntField(unique=True)
+    username = fields.CharField(max_length=64, null=True, default=None)
+    email = fields.CharField(max_length=255, null=True, unique=True, default=None)
     is_registered = fields.BooleanField(default=False)
 
     name = fields.CharField(max_length=64)
-    surname = fields.CharField(max_length=64)
-    number = fields.IntField(default=0)
+    surname = fields.CharField(max_length=64, default="")
 
-    want_to_receive = fields.CharField(max_length=256, default="")
+    dormitory = fields.CharField(max_length=128, null=True, default=None)
+    room_number = fields.CharField(max_length=32, null=True, default=None)
+    want_to_receive = fields.TextField(default="")
 
-    child = fields.ForeignKeyField("models.User", related_name="parents", null=True)
+    child = fields.ForeignKeyField(
+        "models.User",
+        related_name="parents",
+        null=True,
+        on_delete=fields.SET_NULL,
+    )
 
     class Meta:
         table = "users"
 
-    @classmethod
-    async def get_user(cls, telegram_id: int) -> 'User':
-        return await cls.get(telegram_id=telegram_id)
+    @property
+    def full_name(self) -> str:
+        return f"{self.name} {self.surname}".strip()
+
+    @property
+    def display_username(self) -> str:
+        return f"@{self.username}" if self.username else "без username"
+
+    def format_location(self) -> str:
+        if self.dormitory is None:
+            return "не указано"
+        if self.dormitory == NO_DORMITORY_VALUE:
+            return NO_DORMITORY_VALUE
+        if self.room_number:
+            return f"{self.dormitory}, комн. {self.room_number}"
+        return f"{self.dormitory} (комната не указана)"
 
     @classmethod
-    async def set_child(cls, child: 'User') -> bool:
-        if cls.child:
-            return False
-        cls.child = child
-        await cls.save()
-        return True
-    
-    @classmethod
-    async def activate_user(cls):
-        cls.is_registered = True
-        await cls.save()
-    
+    async def get_by_telegram_id(cls, telegram_id: int) -> "User | None":
+        return await cls.get_or_none(telegram_id=telegram_id)
