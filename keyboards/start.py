@@ -5,6 +5,8 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from config import config
 
+COURSE_FRESHMAN_CALLBACK = "course:freshman"
+COURSE_OTHER_CALLBACK = "course:other"
 DORM_NONE_CALLBACK = "dorm:none"
 DORM_SKIP_CALLBACK = "dorm:skip"
 ROOM_SKIP_CALLBACK = "room:skip"
@@ -21,6 +23,17 @@ def login_button() -> InlineKeyboardMarkup:
     url = f"https://oauth.yandex.ru/authorize?{urlencode(params)}"
     builder = InlineKeyboardBuilder()
     builder.add(InlineKeyboardButton(text="🔐 Авторизоваться через Яндекс ID", url=url))
+    return builder.as_markup()
+
+
+def course_keyboard() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(text="🐣 1 курс (пекус)", callback_data=COURSE_FRESHMAN_CALLBACK)
+    )
+    builder.row(
+        InlineKeyboardButton(text="🎓 2 курс и старше", callback_data=COURSE_OTHER_CALLBACK)
+    )
     return builder.as_markup()
 
 
@@ -43,7 +56,9 @@ def room_keyboard() -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
-def rules_keyboard() -> InlineKeyboardMarkup:
+def rules_keyboard() -> InlineKeyboardMarkup | None:
+    if not config.rules_url:
+        return None
     builder = InlineKeyboardBuilder()
-    builder.add(InlineKeyboardButton(text="Прочитать правила", url=config.rules_url))
+    builder.add(InlineKeyboardButton(text="📖 Подробные правила", url=config.rules_url))
     return builder.as_markup()
