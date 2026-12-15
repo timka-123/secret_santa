@@ -1,7 +1,6 @@
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-# Static action callbacks only: recipients are always resolved server-side from from_user.id.
 CHAT_TO_RECIPIENT_CALLBACK = "chat:to_recipient"
 CHAT_TO_SANTA_CALLBACK = "chat:to_santa"
 CHAT_EXIT_CALLBACK = "chat:exit"

@@ -219,12 +219,12 @@ async def start_command(message: Message, command: CommandObject, state: FSMCont
                 "👋 <b>Привет!</b>\n\n"
                 "Чтобы принять участие в Тайном Санте, пройди авторизацию через аккаунт Яндекса "
                 "с почтой на домене <code>phystech.edu</code> по кнопке ниже. "
-                "После этого ты вернёшься сюда, и мы продолжим регистрацию.\n\n"
+                "После этого ты вернёшься сюда, и мы продолжим регистрацию.\n\nНемного о правилах:\n"
                 f"📅 Сбор заявок: до <b>{escape(config.registration_deadline_text)}</b>\n"
-                f"💰 Бюджет: <b>{escape(config.budget_text)}</b>\n"
-                "🎓 Пулы: 1 курс (пекусы) отдельно, остальные курсы отдельно\n"
-                f"🎄 Дарим подарки: до <b>{escape(config.gift_deadline_text)}</b>\n"
-                "💬 О передаче подарка можно будет договориться анонимно через этого бота."
+                f"💰 Стоимость подарка должна быть в диапозоне <b>{escape(config.budget_text)}</b>\n"
+                "🎓 Разделение: 1 курс отдельно, остальные курсы отдельно\n"
+                f"🎄 Вручить подарок нужно до <b>{escape(config.gift_deadline_text)}</b>\n"
+                "💬 О передаче подарка можно будет договориться через этого бота."
             ),
             reply_markup=login_button(),
         )
@@ -239,7 +239,7 @@ async def start_command(message: Message, command: CommandObject, state: FSMCont
             await state.clear()
             await message.answer(
                 f"⏰ <b>Сбор заявок завершён ({escape(config.registration_deadline_text)}).</b>\n\n"
-                "К сожалению, завершить регистрацию уже не получится."
+                "Увы, завершить регистрацию уже не получится."
             )
             return
         await continue_registration(message, user, state)

@@ -71,7 +71,7 @@ async def chat_command(message: Message, state: FSMContext) -> None:
     if keyboard is None:
         await message.answer(
             "💬 Анонимный чат станет доступен после жеребьёвки. "
-            "В нём можно будет спокойно договориться о передаче подарка."
+            "В нём можно будет договориться о передаче подарка."
         )
         return
 
@@ -124,7 +124,7 @@ async def start_chat_with_recipient(call: CallbackQuery, state: FSMContext) -> N
     if call.message:
         await call.message.answer(
             f"🎅 <b>Анонимный чат с получателем ({escape(recipient.full_name)})</b>\n\n"
-            "Отправляй сообщения ниже — я передам их от имени Тайного Санты, "
+            "Отправляй сообщения ниже — я передам их, "
             "не раскрывая тебя. Можно писать текстом или отправлять фото/стикеры.\n\n"
             "Чтобы закончить, нажми кнопку ниже или отправь /cancel.",
             reply_markup=chat_exit_keyboard(),
@@ -147,7 +147,7 @@ async def start_chat_with_santa(call: CallbackQuery, state: FSMContext) -> None:
     await call.answer()
     if call.message:
         await call.message.answer(
-            "🎁 <b>Чат с твоим Тайным Сантой</b>\n\n"
+            "🎁 <b>Чат с твоим сантой</b>\n\n"
             "Отправляй сообщения ниже — я передам их твоему Санте, "
             "чтобы вы могли договориться, как и когда передать подарок.\n\n"
             "Чтобы закончить, нажми кнопку ниже или отправь /cancel.",

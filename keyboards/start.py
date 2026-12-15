@@ -29,10 +29,10 @@ def login_button() -> InlineKeyboardMarkup:
 def course_keyboard() -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.row(
-        InlineKeyboardButton(text="🐣 1 курс (пекус)", callback_data=COURSE_FRESHMAN_CALLBACK)
+        InlineKeyboardButton(text="1 курс", callback_data=COURSE_FRESHMAN_CALLBACK)
     )
     builder.row(
-        InlineKeyboardButton(text="🎓 2 курс и старше", callback_data=COURSE_OTHER_CALLBACK)
+        InlineKeyboardButton(text="2 курс и старше", callback_data=COURSE_OTHER_CALLBACK)
     )
     return builder.as_markup()
 

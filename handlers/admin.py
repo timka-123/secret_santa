@@ -96,8 +96,7 @@ async def redeem(message: Message) -> None:
                 f"🏠 Общежитие и комната: <code>{escape(pair.format_location())}</code>\n"
                 f"✉️ Пожелания: <code>{escape(pair.want_to_receive)}</code>\n\n"
                 f"💰 Бюджет подарка: <b>{escape(config.budget_text)}</b>\n"
-                f"🎄 Вручить подарок нужно до <b>{escape(config.gift_deadline_text)}</b> "
-                "(чтобы никто не успел уехать домой).\n"
+                f"🎄 Вручить подарок нужно до <b>{escape(config.gift_deadline_text)}</b>"
                 "💬 Договориться о передаче можно анонимно по кнопке ниже или через /chat."
             )
             try:
