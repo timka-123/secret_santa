@@ -6,11 +6,21 @@ from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
-from database import NO_DORMITORY_VALUE, User
+from config import config
+from database import (
+    COURSE_GROUP_FRESHMAN,
+    COURSE_GROUP_OTHER,
+    NO_DORMITORY_VALUE,
+    User,
+)
 from keyboards import (
+    COURSE_FRESHMAN_CALLBACK,
+    COURSE_OTHER_CALLBACK,
     DORM_NONE_CALLBACK,
     DORM_SKIP_CALLBACK,
     ROOM_SKIP_CALLBACK,
+    chat_menu_keyboard,
+    course_keyboard,
     dormitory_keyboard,
     login_button,
     room_keyboard,
@@ -30,8 +40,22 @@ MAX_DORMITORY_LENGTH = 128
 MAX_ROOM_LENGTH = 32
 
 
+def build_rules_text() -> str:
+    return (
+        "🎅 <b>Правила игры «Тайный Санта»</b>\n\n"
+        f"📅 <b>Сбор заявок:</b> до {escape(config.registration_deadline_text)} включительно.\n"
+        f"💰 <b>Бюджет подарка:</b> {escape(config.budget_text)}.\n"
+        "🎓 <b>Распределение:</b> 1 курс (пекусы) — в своём пуле, остальные курсы — отдельно.\n"
+        f"🎄 <b>Вручение подарков:</b> до {escape(config.gift_deadline_text)} "
+        "(до Нового года, чтобы все успели получить подарки до разъезда).\n"
+        "💬 <b>Передача подарка:</b> каждый договаривается сам, как и когда передать подарок — "
+        "для этого после жеребьёвки в боте откроется анонимный чат (/chat)."
+    )
+
+
 async def send_profile_summary(message: Message, user: User) -> None:
     child = await User.get_or_none(id=user.child_id) if user.child_id else None
+    santa = await User.get_santa_for(user)
 
     if child:
         recipient_text = f"{escape(child.display_username)} (<code>{escape(child.full_name)}</code>)"
@@ -39,19 +63,53 @@ async def send_profile_summary(message: Message, user: User) -> None:
         location_text = escape(child.format_location())
         text = (
             "<b>🎅 Добро пожаловать!</b>\n\n"
+            f"🎓 Твоя группа: <code>{escape(user.course_group_label)}</code>\n"
             f"✉️ Твой получатель: {recipient_text}\n"
             f"🏠 Общежитие и комната: <code>{location_text}</code>\n"
-            f"💠 Пожелания получателя: <code>{wishlist_text}</code>"
+            f"💠 Пожелания получателя: <code>{wishlist_text}</code>\n\n"
+            f"💰 Бюджет: <b>{escape(config.budget_text)}</b>\n"
+            f"🎄 Подарок нужно вручить до <b>{escape(config.gift_deadline_text)}</b>.\n"
+            "💬 Договориться о передаче можно анонимно через кнопки ниже или /chat."
         )
     else:
         text = (
             "<b>🎅 Добро пожаловать!</b>\n\n"
-            "✉️ Твой получатель: <code>не определен, дождитесь жеребьевки.</code>\n\n"
+            "✉️ Твой получатель: <code>не определён, дождитесь жеребьёвки.</code>\n\n"
+            f"🎓 Твоя группа: <code>{escape(user.course_group_label)}</code>\n"
             f"🏠 Твои данные: <code>{escape(user.format_location())}</code>\n"
-            f"💠 Твои пожелания: <code>{escape(user.want_to_receive)}</code>"
+            f"💠 Твои пожелания: <code>{escape(user.want_to_receive)}</code>\n\n"
+            f"📅 Сбор заявок до <b>{escape(config.registration_deadline_text)}</b>, "
+            f"бюджет <b>{escape(config.budget_text)}</b>, "
+            f"дарим до <b>{escape(config.gift_deadline_text)}</b>."
         )
 
-    await message.answer(text=text)
+    reply_markup = chat_menu_keyboard(
+        has_recipient=child is not None,
+        has_santa=santa is not None,
+    )
+    await message.answer(text=text, reply_markup=reply_markup)
+
+
+async def prompt_course(message: Message, state: FSMContext) -> None:
+    await state.set_state(RegistrationStates.choose_course)
+    await message.answer(
+        text=(
+            "🎓 <b>Выбери свой курс.</b>\n\n"
+            "1 курс (пекусы) и остальные курсы участвуют в разных пулах жеребьёвки:"
+        ),
+        reply_markup=course_keyboard(),
+    )
+
+
+async def prompt_wanted(message: Message, state: FSMContext) -> None:
+    await state.set_state(RegistrationStates.enter_wanted)
+    await message.answer(
+        text=(
+            "🎁 <b>Укажи пожелания к подарку</b> — просто отправь их сообщением ниже.\n\n"
+            f"Ориентируйся на бюджет <b>{escape(config.budget_text)}</b> "
+            "(можно также написать, чего точно дарить не стоит)."
+        )
+    )
 
 
 async def prompt_dormitory(message: Message, state: FSMContext) -> None:
@@ -82,16 +140,21 @@ async def finish_registration(message: Message, user: User, state: FSMContext) -
     user.is_registered = True
     await user.save()
     await state.clear()
-    await message.answer("✅ <b>Регистрация завершена!</b> Теперь ты участвуешь в Тайном Санте.")
+    await message.answer(
+        "✅ <b>Регистрация завершена!</b> Теперь ты участвуешь в Тайном Санте.\n\n"
+        f"После закрытия заявок ({escape(config.registration_deadline_text)}) пройдёт жеребьёвка "
+        "и откроется анонимный чат для передачи подарка."
+    )
     await send_profile_summary(message, user)
 
 
 async def continue_registration(message: Message, user: User, state: FSMContext) -> None:
+    if not user.course_group:
+        await prompt_course(message, state)
+        return
+
     if not user.want_to_receive:
-        await state.set_state(RegistrationStates.enter_wanted)
-        await message.answer(
-            "<b>🤔 Авторизация успешна!</b> Теперь укажи пожелания к подарку — просто отправь их сообщением ниже."
-        )
+        await prompt_wanted(message, state)
         return
 
     await prompt_dormitory(message, state)
@@ -109,6 +172,14 @@ async def start_command(message: Message, command: CommandObject, state: FSMCont
         return
 
     user = await User.get_by_telegram_id(tg_user.id)
+
+    if user is None and not config.is_registration_open():
+        await state.clear()
+        await message.answer(
+            f"⏰ <b>Сбор заявок завершён ({escape(config.registration_deadline_text)}).</b>\n\n"
+            "Новые участники уже не принимаются. До встречи в следующем году!"
+        )
+        return
 
     if user is None and command.args:
         code = command.args.strip()
@@ -145,10 +216,15 @@ async def start_command(message: Message, command: CommandObject, state: FSMCont
     if user is None:
         await message.answer(
             text=(
-                "👋 Привет!\n\n"
+                "👋 <b>Привет!</b>\n\n"
                 "Чтобы принять участие в Тайном Санте, пройди авторизацию через аккаунт Яндекса "
                 "с почтой на домене <code>phystech.edu</code> по кнопке ниже. "
-                "После этого ты вернёшься сюда, и мы продолжим регистрацию."
+                "После этого ты вернёшься сюда, и мы продолжим регистрацию.\n\n"
+                f"📅 Сбор заявок: до <b>{escape(config.registration_deadline_text)}</b>\n"
+                f"💰 Бюджет: <b>{escape(config.budget_text)}</b>\n"
+                "🎓 Пулы: 1 курс (пекусы) отдельно, остальные курсы отдельно\n"
+                f"🎄 Дарим подарки: до <b>{escape(config.gift_deadline_text)}</b>\n"
+                "💬 О передаче подарка можно будет договориться анонимно через этого бота."
             ),
             reply_markup=login_button(),
         )
@@ -159,6 +235,13 @@ async def start_command(message: Message, command: CommandObject, state: FSMCont
         await user.save(update_fields=["username"])
 
     if not user.is_registered:
+        if not config.is_registration_open():
+            await state.clear()
+            await message.answer(
+                f"⏰ <b>Сбор заявок завершён ({escape(config.registration_deadline_text)}).</b>\n\n"
+                "К сожалению, завершить регистрацию уже не получится."
+            )
+            return
         await continue_registration(message, user, state)
         return
 
@@ -169,8 +252,44 @@ async def start_command(message: Message, command: CommandObject, state: FSMCont
 @router.message(Command("rules"))
 async def rules_command(message: Message) -> None:
     await message.answer(
-        "🎅 <b>С правилами можно ознакомиться по кнопке ниже.</b>",
+        build_rules_text(),
         reply_markup=rules_keyboard(),
+    )
+
+
+@router.callback_query(
+    RegistrationStates.choose_course,
+    F.data.in_({COURSE_FRESHMAN_CALLBACK, COURSE_OTHER_CALLBACK}),
+)
+async def apply_course_choice(call: CallbackQuery, state: FSMContext) -> None:
+    user = await User.get_by_telegram_id(call.from_user.id)
+    if user is None:
+        await state.clear()
+        await call.answer("Пользователь не найден. Нажми /start.", show_alert=True)
+        return
+
+    if not config.is_registration_open():
+        await state.clear()
+        await call.answer("Сбор заявок уже завершён.", show_alert=True)
+        return
+
+    user.course_group = (
+        COURSE_GROUP_FRESHMAN
+        if call.data == COURSE_FRESHMAN_CALLBACK
+        else COURSE_GROUP_OTHER
+    )
+    await user.save(update_fields=["course_group"])
+    await call.answer()
+    if call.message:
+        await call.message.edit_reply_markup(reply_markup=None)
+        await continue_registration(call.message, user, state)
+
+
+@router.message(RegistrationStates.choose_course)
+async def apply_course_text_fallback(message: Message) -> None:
+    await message.answer(
+        "Пожалуйста, выбери свой курс с помощью кнопок ниже:",
+        reply_markup=course_keyboard(),
     )
 
 
@@ -184,6 +303,13 @@ async def apply_wanted(message: Message, state: FSMContext) -> None:
     if user is None:
         await state.clear()
         await message.answer("Сначала пройди авторизацию через /start.")
+        return
+
+    if not config.is_registration_open():
+        await state.clear()
+        await message.answer(
+            f"⏰ Сбор заявок уже завершён ({escape(config.registration_deadline_text)})."
+        )
         return
 
     user.want_to_receive = message.text.strip()
