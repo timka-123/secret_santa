@@ -205,6 +205,67 @@ async def cancel_profile_edit(call: CallbackQuery, state: FSMContext) -> None:
         await send_edit_profile_menu(call.message, user, notice=notice)
 
 
+@router.callback_query(F.data == EDIT_COURSE_CALLBACK)
+async def start_edit_course(call: CallbackQuery, state: FSMContext) -> None:
+    user = await User.get_by_telegram_id(call.from_user.id)
+    if user is None or not user.is_registered:
+        await call.answer("Сначала заверши регистрацию через /start.", show_alert=True)
+        return
+
+    if await _is_matched(user):
+        await call.answer("После жеребьёвки изменить курс уже нельзя.", show_alert=True)
+        return
+
+    await state.set_state(EditProfileStates.choose_course)
+    await call.answer()
+    if call.message:
+        await call.message.answer(
+            "🎓 <b>Изменение курса</b>\n\n"
+            f"Сейчас указано: <code>{escape(user.course_group_label)}</code>\n\n"
+            "1 курс (пекусы) и остальные курсы участвуют в разных пулах жеребьёвки. "
+            "Выбери нужный вариант:",
+            reply_markup=edit_course_keyboard(),
+        )
+
+
+@router.callback_query(
+    EditProfileStates.choose_course,
+    F.data.in_({EDIT_COURSE_FRESHMAN_CALLBACK, EDIT_COURSE_OTHER_CALLBACK}),
+)
+async def save_edited_course(call: CallbackQuery, state: FSMContext) -> None:
+    user = await User.get_by_telegram_id(call.from_user.id)
+    if user is None or not user.is_registered:
+        await state.clear()
+        await call.answer("Сначала заверши регистрацию через /start.", show_alert=True)
+        return
+
+    if await _is_matched(user):
+        await state.clear()
+        await call.answer("После жеребьёвки изменить курс уже нельзя.", show_alert=True)
+        return
+
+    user.course_group = (
+        COURSE_GROUP_FRESHMAN
+        if call.data == EDIT_COURSE_FRESHMAN_CALLBACK
+        else COURSE_GROUP_OTHER
+    )
+    await user.save(update_fields=["course_group"])
+    await state.clear()
+    await call.answer("Сохранено")
+    if call.message:
+        with suppress(TelegramAPIError):
+            await call.message.edit_reply_markup(reply_markup=None)
+        await send_edit_profile_menu(call.message, user, notice="✅ Курс обновлён!")
+
+
+@router.message(EditProfileStates.choose_course, ~F.text.startswith("/"))
+async def edit_course_text_fallback(message: Message) -> None:
+    await message.answer(
+        "Пожалуйста, выбери свой курс с помощью кнопок ниже:",
+        reply_markup=edit_course_keyboard(),
+    )
+
+
 @router.callback_query(F.data == EDIT_WANTED_CALLBACK)
 async def start_edit_wanted(call: CallbackQuery, state: FSMContext) -> None:
     user = await User.get_by_telegram_id(call.from_user.id)
