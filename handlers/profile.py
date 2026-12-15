@@ -9,10 +9,18 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
 from config import config
-from database import NO_DORMITORY_VALUE, User
+from database import (
+    COURSE_GROUP_FRESHMAN,
+    COURSE_GROUP_OTHER,
+    NO_DORMITORY_VALUE,
+    User,
+)
 from keyboards import (
     EDIT_BACK_CALLBACK,
     EDIT_CANCEL_CALLBACK,
+    EDIT_COURSE_CALLBACK,
+    EDIT_COURSE_FRESHMAN_CALLBACK,
+    EDIT_COURSE_OTHER_CALLBACK,
     EDIT_DORM_NONE_CALLBACK,
     EDIT_DORM_SKIP_CALLBACK,
     EDIT_DORMITORY_CALLBACK,
@@ -23,6 +31,7 @@ from keyboards import (
     EDIT_WANTED_CALLBACK,
     chat_with_recipient_keyboard,
     edit_cancel_keyboard,
+    edit_course_keyboard,
     edit_dormitory_keyboard,
     edit_profile_keyboard,
     edit_room_keyboard,
