@@ -19,10 +19,10 @@ from keyboards import (
     DORM_NONE_CALLBACK,
     DORM_SKIP_CALLBACK,
     ROOM_SKIP_CALLBACK,
-    chat_menu_keyboard,
     course_keyboard,
     dormitory_keyboard,
     login_button,
+    profile_menu_keyboard,
     room_keyboard,
     rules_keyboard,
 )
