@@ -9,7 +9,7 @@ from aiogram.types import BotCommand
 from tortoise import Tortoise
 
 from config import config, tortoise_config
-from handlers import admin_router, chat_router, start_router
+from handlers import admin_router, chat_router, profile_router, start_router
 
 logger = logging.getLogger(__name__)
 
