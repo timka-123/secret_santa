@@ -205,7 +205,7 @@ async def start_edit_wanted(call: CallbackQuery, state: FSMContext) -> None:
         )
 
 
-@router.message(EditProfileStates.enter_wanted)
+@router.message(EditProfileStates.enter_wanted, ~F.text.startswith("/"))
 async def save_edited_wanted(message: Message, state: FSMContext) -> None:
     if message.from_user is None:
         return
