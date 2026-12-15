@@ -44,6 +44,7 @@ async def main() -> None:
 
     dp.include_routers(
         start_router,
+        profile_router,
         chat_router,
         admin_router,
     )
@@ -52,9 +53,10 @@ async def main() -> None:
         await bot.set_my_commands(
             [
                 BotCommand(command="start", description="Профиль / Перезапустить бота"),
+                BotCommand(command="edit", description="Изменить свои данные (общага, комната, пожелания)"),
                 BotCommand(command="chat", description="Анонимный чат с Сантой или получателем"),
                 BotCommand(command="rules", description="Правила игры"),
-                BotCommand(command="cancel", description="Выйти из режима чата"),
+                BotCommand(command="cancel", description="Отменить редактирование или выйти из чата"),
             ]
         )
         await dp.start_polling(bot)
