@@ -87,13 +87,13 @@ def edit_course_keyboard() -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
     builder.row(
         InlineKeyboardButton(
-            text="🐣 1 курс (пекус)",
+            text="1 курс",
             callback_data=EDIT_COURSE_FRESHMAN_CALLBACK,
         )
     )
     builder.row(
         InlineKeyboardButton(
-            text="🎓 2 курс и старше",
+            text="2 курс и старше",
             callback_data=EDIT_COURSE_OTHER_CALLBACK,
         )
     )
