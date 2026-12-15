@@ -1,7 +1,20 @@
+from .chat import (
+    CHAT_EXIT_CALLBACK,
+    CHAT_TO_RECIPIENT_CALLBACK,
+    CHAT_TO_SANTA_CALLBACK,
+    chat_exit_keyboard,
+    chat_menu_keyboard,
+    chat_with_recipient_keyboard,
+    reply_to_recipient_keyboard,
+    reply_to_santa_keyboard,
+)
 from .start import (
+    COURSE_FRESHMAN_CALLBACK,
+    COURSE_OTHER_CALLBACK,
     DORM_NONE_CALLBACK,
     DORM_SKIP_CALLBACK,
     ROOM_SKIP_CALLBACK,
+    course_keyboard,
     dormitory_keyboard,
     login_button,
     room_keyboard,
@@ -9,11 +22,22 @@ from .start import (
 )
 
 __all__ = [
+    "CHAT_EXIT_CALLBACK",
+    "CHAT_TO_RECIPIENT_CALLBACK",
+    "CHAT_TO_SANTA_CALLBACK",
+    "COURSE_FRESHMAN_CALLBACK",
+    "COURSE_OTHER_CALLBACK",
     "DORM_NONE_CALLBACK",
     "DORM_SKIP_CALLBACK",
     "ROOM_SKIP_CALLBACK",
+    "chat_exit_keyboard",
+    "chat_menu_keyboard",
+    "chat_with_recipient_keyboard",
+    "course_keyboard",
     "dormitory_keyboard",
     "login_button",
+    "reply_to_recipient_keyboard",
+    "reply_to_santa_keyboard",
     "room_keyboard",
     "rules_keyboard",
 ]
