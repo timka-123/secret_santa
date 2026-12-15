@@ -249,7 +249,7 @@ async def start_edit_dormitory(call: CallbackQuery, state: FSMContext) -> None:
         )
 
 
-@router.message(EditProfileStates.enter_dormitory)
+@router.message(EditProfileStates.enter_dormitory, ~F.text.startswith("/"))
 async def save_edited_dormitory_text(message: Message, state: FSMContext) -> None:
     if message.from_user is None:
         return
