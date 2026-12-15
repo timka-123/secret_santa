@@ -9,9 +9,16 @@ from aiogram.types import BotCommand
 from tortoise import Tortoise
 
 from config import config, tortoise_config
-from handlers import admin_router, start_router
+from handlers import admin_router, chat_router, start_router
 
 logger = logging.getLogger(__name__)
+
+
+async def ensure_schema_columns() -> None:
+    conn = Tortoise.get_connection("default")
+    await conn.execute_script(
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS course_group VARCHAR(16);"
+    )
 
 
 async def main() -> None:
@@ -33,17 +40,21 @@ async def main() -> None:
 
     await Tortoise.init(config=tortoise_config)
     await Tortoise.generate_schemas()
+    await ensure_schema_columns()
 
     dp.include_routers(
         start_router,
+        chat_router,
         admin_router,
     )
 
     try:
         await bot.set_my_commands(
             [
-                BotCommand(command="start", description="Перезапустить бота"),
+                BotCommand(command="start", description="Профиль / Перезапустить бота"),
+                BotCommand(command="chat", description="Анонимный чат с Сантой или получателем"),
                 BotCommand(command="rules", description="Правила игры"),
+                BotCommand(command="cancel", description="Выйти из режима чата"),
             ]
         )
         await dp.start_polling(bot)
