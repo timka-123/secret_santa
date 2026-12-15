@@ -92,12 +92,14 @@ async def send_edit_profile_menu(
 ) -> None:
     wishlist_text = escape(user.want_to_receive) if user.want_to_receive else "не указаны"
     location_text = escape(user.format_location())
+    is_matched = await _is_matched(user)
 
     parts: list[str] = []
     if notice:
         parts.append(notice)
     parts.append(
         "✏️ <b>Редактирование своих данных</b>\n\n"
+        f"🎓 Курс (пул): <code>{escape(user.course_group_label)}</code>\n"
         f"🏠 Общежитие и комната: <code>{location_text}</code>\n"
         f"💠 Пожелания: <code>{wishlist_text}</code>\n\n"
         "Выбери, что хочешь изменить:"
@@ -105,7 +107,10 @@ async def send_edit_profile_menu(
 
     await message.answer(
         text="\n\n".join(parts),
-        reply_markup=edit_profile_keyboard(can_edit_room=_has_dormitory(user)),
+        reply_markup=edit_profile_keyboard(
+            can_edit_room=_has_dormitory(user),
+            can_edit_course=not is_matched,
+        ),
     )
 
 
