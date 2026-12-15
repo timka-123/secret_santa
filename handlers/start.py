@@ -83,7 +83,7 @@ async def send_profile_summary(message: Message, user: User) -> None:
             f"дарим до <b>{escape(config.gift_deadline_text)}</b>."
         )
 
-    reply_markup = chat_menu_keyboard(
+    reply_markup = profile_menu_keyboard(
         has_recipient=child is not None,
         has_santa=santa is not None,
     )
