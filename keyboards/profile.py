@@ -4,6 +4,9 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from .chat import CHAT_TO_RECIPIENT_CALLBACK, CHAT_TO_SANTA_CALLBACK
 
 EDIT_MENU_CALLBACK = "edit:menu"
+EDIT_COURSE_CALLBACK = "edit:course"
+EDIT_COURSE_FRESHMAN_CALLBACK = "edit:course:freshman"
+EDIT_COURSE_OTHER_CALLBACK = "edit:course:other"
 EDIT_DORMITORY_CALLBACK = "edit:dormitory"
 EDIT_ROOM_CALLBACK = "edit:room"
 EDIT_WANTED_CALLBACK = "edit:wanted"
