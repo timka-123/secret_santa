@@ -48,6 +48,12 @@ def _has_dormitory(user: User) -> bool:
     return bool(user.dormitory and user.dormitory != NO_DORMITORY_VALUE)
 
 
+async def _is_matched(user: User) -> bool:
+    if user.child_id is not None:
+        return True
+    return (await User.get_santa_for(user)) is not None
+
+
 async def _notify_santa_about_update(bot: Bot | None, user: User) -> None:
     if bot is None:
         return
