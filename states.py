@@ -11,3 +11,9 @@ class RegistrationStates(StatesGroup):
 class ChatStates(StatesGroup):
     messaging_recipient = State()
     messaging_santa = State()
+
+
+class EditProfileStates(StatesGroup):
+    enter_wanted = State()
+    enter_dormitory = State()
+    enter_room = State()
