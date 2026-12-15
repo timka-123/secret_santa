@@ -108,6 +108,32 @@ async def edit_profile_command(message: Message, state: FSMContext) -> None:
     await send_edit_profile_menu(message, user)
 
 
+@router.message(Command("cancel"), StateFilter(EditProfileStates))
+async def cancel_profile_edit_command(message: Message, state: FSMContext) -> None:
+    if message.from_user is None:
+        return
+
+    data = await state.get_data()
+    dormitory_updated = bool(data.get("dormitory_updated"))
+    await state.clear()
+
+    user = await User.get_by_telegram_id(message.from_user.id)
+    if user is None or not user.is_registered:
+        await message.answer("✅ Редактирование отменено.")
+        return
+
+    if dormitory_updated:
+        await _notify_santa_about_update(message.bot, user)
+        await send_edit_profile_menu(
+            message,
+            user,
+            notice="✅ Общежитие обновлено, изменение комнаты отменено.",
+        )
+        return
+
+    await message.answer("✅ Редактирование отменено. Вернуться можно через /edit или /start.")
+
+
 @router.callback_query(F.data == EDIT_MENU_CALLBACK)
 async def open_edit_profile_menu(call: CallbackQuery, state: FSMContext) -> None:
     user = await User.get_by_telegram_id(call.from_user.id)
