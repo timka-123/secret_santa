@@ -333,7 +333,7 @@ async def start_edit_room(call: CallbackQuery, state: FSMContext) -> None:
         )
 
 
-@router.message(EditProfileStates.enter_room)
+@router.message(EditProfileStates.enter_room, ~F.text.startswith("/"))
 async def save_edited_room_text(message: Message, state: FSMContext) -> None:
     if message.from_user is None:
         return
