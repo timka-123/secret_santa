@@ -222,7 +222,7 @@ async def start_edit_course(call: CallbackQuery, state: FSMContext) -> None:
         await call.message.answer(
             "🎓 <b>Изменение курса</b>\n\n"
             f"Сейчас указано: <code>{escape(user.course_group_label)}</code>\n\n"
-            "1 курс (пекусы) и остальные курсы участвуют в разных пулах жеребьёвки. "
+            "1 курс и остальные курсы участвуют в разных пулах жеребьёвки. "
             "Выбери нужный вариант:",
             reply_markup=edit_course_keyboard(),
         )
