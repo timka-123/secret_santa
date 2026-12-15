@@ -1,3 +1,15 @@
-from .user import NO_DORMITORY_VALUE, User
+from .user import (
+    COURSE_GROUP_FRESHMAN,
+    COURSE_GROUP_LABELS,
+    COURSE_GROUP_OTHER,
+    NO_DORMITORY_VALUE,
+    User,
+)
 
-__all__ = ["NO_DORMITORY_VALUE", "User"]
+__all__ = [
+    "COURSE_GROUP_FRESHMAN",
+    "COURSE_GROUP_LABELS",
+    "COURSE_GROUP_OTHER",
+    "NO_DORMITORY_VALUE",
+    "User",
+]
