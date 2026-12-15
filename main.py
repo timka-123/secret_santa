@@ -53,7 +53,7 @@ async def main() -> None:
         await bot.set_my_commands(
             [
                 BotCommand(command="start", description="Профиль / Перезапустить бота"),
-                BotCommand(command="edit", description="Изменить свои данные (общага, комната, пожелания)"),
+                BotCommand(command="edit", description="Изменить свои данные (курс, общага, комната, пожелания)"),
                 BotCommand(command="chat", description="Анонимный чат с Сантой или получателем"),
                 BotCommand(command="rules", description="Правила игры"),
                 BotCommand(command="cancel", description="Отменить редактирование или выйти из чата"),

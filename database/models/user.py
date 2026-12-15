@@ -6,7 +6,7 @@ COURSE_GROUP_FRESHMAN = "freshman"
 COURSE_GROUP_OTHER = "other"
 
 COURSE_GROUP_LABELS = {
-    COURSE_GROUP_FRESHMAN: "1 курс (пекусы)",
+    COURSE_GROUP_FRESHMAN: "1 курс",
     COURSE_GROUP_OTHER: "Остальные курсы",
 }
 

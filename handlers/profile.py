@@ -9,10 +9,18 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
 from config import config
-from database import NO_DORMITORY_VALUE, User
+from database import (
+    COURSE_GROUP_FRESHMAN,
+    COURSE_GROUP_OTHER,
+    NO_DORMITORY_VALUE,
+    User,
+)
 from keyboards import (
     EDIT_BACK_CALLBACK,
     EDIT_CANCEL_CALLBACK,
+    EDIT_COURSE_CALLBACK,
+    EDIT_COURSE_FRESHMAN_CALLBACK,
+    EDIT_COURSE_OTHER_CALLBACK,
     EDIT_DORM_NONE_CALLBACK,
     EDIT_DORM_SKIP_CALLBACK,
     EDIT_DORMITORY_CALLBACK,
@@ -23,6 +31,7 @@ from keyboards import (
     EDIT_WANTED_CALLBACK,
     chat_with_recipient_keyboard,
     edit_cancel_keyboard,
+    edit_course_keyboard,
     edit_dormitory_keyboard,
     edit_profile_keyboard,
     edit_room_keyboard,
@@ -37,6 +46,12 @@ router = Router()
 
 def _has_dormitory(user: User) -> bool:
     return bool(user.dormitory and user.dormitory != NO_DORMITORY_VALUE)
+
+
+async def _is_matched(user: User) -> bool:
+    if user.child_id is not None:
+        return True
+    return (await User.get_santa_for(user)) is not None
 
 
 async def _notify_santa_about_update(bot: Bot | None, user: User) -> None:
@@ -77,12 +92,14 @@ async def send_edit_profile_menu(
 ) -> None:
     wishlist_text = escape(user.want_to_receive) if user.want_to_receive else "не указаны"
     location_text = escape(user.format_location())
+    is_matched = await _is_matched(user)
 
     parts: list[str] = []
     if notice:
         parts.append(notice)
     parts.append(
         "✏️ <b>Редактирование своих данных</b>\n\n"
+        f"🎓 Курс (пул): <code>{escape(user.course_group_label)}</code>\n"
         f"🏠 Общежитие и комната: <code>{location_text}</code>\n"
         f"💠 Пожелания: <code>{wishlist_text}</code>\n\n"
         "Выбери, что хочешь изменить:"
@@ -90,7 +107,10 @@ async def send_edit_profile_menu(
 
     await message.answer(
         text="\n\n".join(parts),
-        reply_markup=edit_profile_keyboard(can_edit_room=_has_dormitory(user)),
+        reply_markup=edit_profile_keyboard(
+            can_edit_room=_has_dormitory(user),
+            can_edit_course=not is_matched,
+        ),
     )
 
 
@@ -183,6 +203,67 @@ async def cancel_profile_edit(call: CallbackQuery, state: FSMContext) -> None:
             await call.message.edit_reply_markup(reply_markup=None)
         notice = "✅ Общежитие обновлено, изменение комнаты отменено." if dormitory_updated else None
         await send_edit_profile_menu(call.message, user, notice=notice)
+
+
+@router.callback_query(F.data == EDIT_COURSE_CALLBACK)
+async def start_edit_course(call: CallbackQuery, state: FSMContext) -> None:
+    user = await User.get_by_telegram_id(call.from_user.id)
+    if user is None or not user.is_registered:
+        await call.answer("Сначала заверши регистрацию через /start.", show_alert=True)
+        return
+
+    if await _is_matched(user):
+        await call.answer("После жеребьёвки изменить курс уже нельзя.", show_alert=True)
+        return
+
+    await state.set_state(EditProfileStates.choose_course)
+    await call.answer()
+    if call.message:
+        await call.message.answer(
+            "🎓 <b>Изменение курса</b>\n\n"
+            f"Сейчас указано: <code>{escape(user.course_group_label)}</code>\n\n"
+            "1 курс и остальные курсы участвуют в разных пулах жеребьёвки. "
+            "Выбери нужный вариант:",
+            reply_markup=edit_course_keyboard(),
+        )
+
+
+@router.callback_query(
+    EditProfileStates.choose_course,
+    F.data.in_({EDIT_COURSE_FRESHMAN_CALLBACK, EDIT_COURSE_OTHER_CALLBACK}),
+)
+async def save_edited_course(call: CallbackQuery, state: FSMContext) -> None:
+    user = await User.get_by_telegram_id(call.from_user.id)
+    if user is None or not user.is_registered:
+        await state.clear()
+        await call.answer("Сначала заверши регистрацию через /start.", show_alert=True)
+        return
+
+    if await _is_matched(user):
+        await state.clear()
+        await call.answer("После жеребьёвки изменить курс уже нельзя.", show_alert=True)
+        return
+
+    user.course_group = (
+        COURSE_GROUP_FRESHMAN
+        if call.data == EDIT_COURSE_FRESHMAN_CALLBACK
+        else COURSE_GROUP_OTHER
+    )
+    await user.save(update_fields=["course_group"])
+    await state.clear()
+    await call.answer("Сохранено")
+    if call.message:
+        with suppress(TelegramAPIError):
+            await call.message.edit_reply_markup(reply_markup=None)
+        await send_edit_profile_menu(call.message, user, notice="✅ Курс обновлён!")
+
+
+@router.message(EditProfileStates.choose_course, ~F.text.startswith("/"))
+async def edit_course_text_fallback(message: Message) -> None:
+    await message.answer(
+        "Пожалуйста, выбери свой курс с помощью кнопок ниже:",
+        reply_markup=edit_course_keyboard(),
+    )
 
 
 @router.callback_query(F.data == EDIT_WANTED_CALLBACK)

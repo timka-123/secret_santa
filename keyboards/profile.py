@@ -4,6 +4,9 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from .chat import CHAT_TO_RECIPIENT_CALLBACK, CHAT_TO_SANTA_CALLBACK
 
 EDIT_MENU_CALLBACK = "edit:menu"
+EDIT_COURSE_CALLBACK = "edit:course"
+EDIT_COURSE_FRESHMAN_CALLBACK = "edit:course:freshman"
+EDIT_COURSE_OTHER_CALLBACK = "edit:course:other"
 EDIT_DORMITORY_CALLBACK = "edit:dormitory"
 EDIT_ROOM_CALLBACK = "edit:room"
 EDIT_WANTED_CALLBACK = "edit:wanted"
@@ -40,8 +43,18 @@ def profile_menu_keyboard(has_recipient: bool, has_santa: bool) -> InlineKeyboar
     return builder.as_markup()
 
 
-def edit_profile_keyboard(can_edit_room: bool) -> InlineKeyboardMarkup:
+def edit_profile_keyboard(
+    can_edit_room: bool,
+    can_edit_course: bool = True,
+) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
+    if can_edit_course:
+        builder.row(
+            InlineKeyboardButton(
+                text="🎓 Изменить курс",
+                callback_data=EDIT_COURSE_CALLBACK,
+            )
+        )
     builder.row(
         InlineKeyboardButton(
             text="🏠 Изменить общежитие",
@@ -65,6 +78,29 @@ def edit_profile_keyboard(can_edit_room: bool) -> InlineKeyboardMarkup:
         InlineKeyboardButton(
             text="⬅️ Назад к профилю",
             callback_data=EDIT_BACK_CALLBACK,
+        )
+    )
+    return builder.as_markup()
+
+
+def edit_course_keyboard() -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.row(
+        InlineKeyboardButton(
+            text="🐣 1 курс (пекус)",
+            callback_data=EDIT_COURSE_FRESHMAN_CALLBACK,
+        )
+    )
+    builder.row(
+        InlineKeyboardButton(
+            text="🎓 2 курс и старше",
+            callback_data=EDIT_COURSE_OTHER_CALLBACK,
+        )
+    )
+    builder.row(
+        InlineKeyboardButton(
+            text="❌ Отмена",
+            callback_data=EDIT_CANCEL_CALLBACK,
         )
     )
     return builder.as_markup()
